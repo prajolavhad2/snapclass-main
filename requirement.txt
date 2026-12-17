@@ -1,0 +1,31 @@
+#python front end
+streamlit
+
+# Utilitites 
+numpy
+pandas
+
+# FACE RECOGNITION
+scikit-learn
+dlib-bin  #face detection
+git+https://github.com/ageitgey/face_recognition_models
+setuptools<70.0.0
+
+
+#database
+supabase
+
+#bcrypt helps for hashing the password stored in database
+bcrypt
+
+
+#helps to generate QR code-
+segno
+
+#image preprocessing
+pillow
+
+
+
+#librosa
+#resemblyzer
