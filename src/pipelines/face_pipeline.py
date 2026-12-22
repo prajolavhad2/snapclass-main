@@ -3,6 +3,7 @@
 import dlib
 import numpy as np
 import face_recognition_models
+from PIL import Image, ImageOps
 from sklearn.svm import SVC
 import streamlit as st
 
@@ -25,14 +26,24 @@ def load_dlib_models():
     return detector, sp, facerec
 
 def get_face_embeddings(image_np):
+    image_rgb = np.ascontiguousarray(
+        np.asarray(Image.fromarray(image_np).convert("RGB"))
+    )
     detector, sp, facerec = load_dlib_models()
-    faces = detector(image_np, 1)
+    faces = detector(image_rgb, 1)
+
+    if not faces:
+        grayscale_image = Image.fromarray(image_rgb).convert("L")
+        equalized_image = np.ascontiguousarray(
+            np.asarray(ImageOps.equalize(grayscale_image))
+        )
+        faces = detector(equalized_image, 1)
 
     encodings= []
 
     for face in faces:
-        shape = sp(image_np, face)
-        face_descriptor = facerec.compute_face_descriptor(image_np, shape, 1) #128 embedding
+        shape = sp(image_rgb, face)
+        face_descriptor = facerec.compute_face_descriptor(image_rgb, shape, 1) #128 embedding
 
         encodings.append(np.array(face_descriptor))
     return encodings
