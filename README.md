@@ -5,6 +5,8 @@ recognition to help identify students in classroom photos and offers optional
 voice enrollment for audio-based attendance. Teachers can manage subjects,
 review attendance, and share enrollment links or QR codes with students.
 
+- **Live application:** https://snapclassatten.streamlit.app/
+
 ## Features
 
 ### Students
@@ -119,13 +121,13 @@ the app's **Settings → Secrets**.
 The application expects the following Supabase tables and fields (including
 the foreign-key relationships used by the app):
 
-| Table | Fields used by the application |
-| --- | --- |
-| `teachers` | `teacher_id`, `username`, `password`, `name` |
-| `students` | `student_id`, `name`, `face_embedding`, `voice_embedding` |
-| `subjects` | `subject_id`, `subject_code`, `name`, `section`, `teacher_id` |
-| `subject_students` | `student_id`, `subject_id` |
-| `attendance_logs` | `student_id`, `subject_id`, `timestamp`, `is_present` |
+| Table              | Fields used by the application                                |
+| ------------------ | ------------------------------------------------------------- |
+| `teachers`         | `teacher_id`, `username`, `password`, `name`                  |
+| `students`         | `student_id`, `name`, `face_embedding`, `voice_embedding`     |
+| `subjects`         | `subject_id`, `subject_code`, `name`, `section`, `teacher_id` |
+| `subject_students` | `student_id`, `subject_id`                                    |
+| `attendance_logs`  | `student_id`, `subject_id`, `timestamp`, `is_present`         |
 
 Use generated primary keys for the corresponding `*_id` fields. Configure
 foreign keys between subjects and teachers, enrollment rows and their students
