@@ -41,6 +41,19 @@ def style_background_dashboard():
 
 def style_base_layout():
 # asdasd
+    st.html("""
+        <style>
+            h2,
+            h3,
+            .st-key-student-role-title h1,
+            .st-key-teacher-role-title h1,
+            .st-key-voice-enrollment-prompt label,
+            .st-key-voice-enrollment-title h3 {
+                color: #2D2D36 !important;
+            }
+        </style>
+    """)
+
     st.markdown("""
         <style>
         @import url('https://fonts.googleapis.com/css2?family=Climate+Crisis:YEAR@1979&display=swap');
@@ -77,7 +90,9 @@ def style_base_layout():
             }
                 
 
-            button{
+            button[data-testid="stBaseButton-primary"],
+            button[data-testid="stBaseButton-secondary"],
+            button[data-testid="stBaseButton-tertiary"] {
                 border-radius: 1.5rem !important;
                 background-color: #5865F2 !important;
                 color: white !important;
@@ -86,7 +101,7 @@ def style_base_layout():
                 transition: transform 0.25s ease-in-out !important;
                 }
 
-            button[kind="secondary"]{
+            button[data-testid="stBaseButton-secondary"] {
                 border-radius: 1.5rem !important;
                 background-color: #EB459E !important;
                 color: white !important;
@@ -95,7 +110,7 @@ def style_base_layout():
                 transition: transform 0.25s ease-in-out !important;
                 }
 
-            button[kind="tertiary"]{
+            button[data-testid="stBaseButton-tertiary"] {
                 border-radius: 1.5rem !important;
                 background-color: black !important;
                 color: white !important;
@@ -104,7 +119,9 @@ def style_base_layout():
                 transition: transform 0.25s ease-in-out !important;
                 }
 
-            button:hover{
+            button[data-testid="stBaseButton-primary"]:hover,
+            button[data-testid="stBaseButton-secondary"]:hover,
+            button[data-testid="stBaseButton-tertiary"]:hover {
                 transform :scale(1.05)}
         </style>  
 

@@ -22,6 +22,7 @@ from src.database.config import supabase
 
 
 from src.components.dialog_voice_attendance import voice_attendance_dialog
+
 def teacher_screen():
 
     style_background_dashboard()
@@ -42,9 +43,10 @@ def teacher_dashboard():
     teacher_data = st.session_state.teacher_data
     c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
     with c1:
-        header_dashboard()
+        header_dashboard(text_color="#5865F2")
     with c2:
-        st.subheader(f"""Welcome, {teacher_data['name']} """)
+        with st.container(key="teacher-welcome-title"):
+            st.subheader(f"""Welcome, {teacher_data['name']} """)
         if st.button("Logout", type='secondary', key='loginbackbtn', shortcut="control+backspace"):
             st.session_state['is_logged_in'] = False
             del st.session_state.teacher_data 
@@ -93,7 +95,8 @@ def teacher_dashboard():
 
 def teacher_tab_take_attendance():
     teacher_id = st.session_state.teacher_data['teacher_id']
-    st.header('Take AI Attendance')
+    with st.container(key="teacher-take-attendance-title"):
+        st.header('Take AI Attendance')
 
 
     if 'attendance_images' not in st.session_state:
@@ -204,7 +207,8 @@ def teacher_tab_manage_subjects():
     teacher_id = st.session_state.teacher_data['teacher_id']
     col1, col2 = st.columns(2)
     with col1:
-        st.header('Manage Subjects', width='stretch')
+        with st.container(key="teacher-manage-subjects-title"):
+            st.header('Manage Subjects', width='stretch')
 
     with col2:
         if st.button('Create New Subject', width='stretch'):
@@ -219,24 +223,27 @@ def teacher_tab_manage_subjects():
                 ("🫂", "Students", sub['total_students']),
                 ("🕰️", "Classes", sub['total_classes']),
             ]
-        def share_btn():
-            if st.button(f"Share Code: {sub['name']}", key=f"share_{sub['subject_code']}", icon=":material/share:"):
-                share_subject_dialog(sub['name'], sub['subject_code'])
-            st.space()
 
-        subject_card(
-            name = sub['name'],
-            code = sub['subject_code'],
-            section = sub['section'],
-            stats=stats,
-            footer_callback=share_btn
-        )
+            def share_btn():
+                if st.button(f"Share Code: {sub['name']}", key=f"share_{sub['subject_code']}", icon=":material/share:"):
+                    share_subject_dialog(sub['name'], sub['subject_code'])
+                st.space()
+
+            subject_card(
+                name=sub['name'],
+                code=sub['subject_code'],
+                section=sub['section'],
+                stats=stats,
+                stats_color="#000000",
+                footer_callback=share_btn,
+            )
     else:
         st.info("NO SUBJECTS FOUND. CREATE ONE ABOVE")
 
 
 def teacher_tab_attendance_records():
-    st.header('Attendance Records')
+    with st.container(key="teacher-attendance-records-title"):
+        st.header('Attendance Records')
 
     teacher_id = st.session_state.teacher_data['teacher_id']
 
@@ -301,13 +308,14 @@ def login_teacher(username, password):
 def teacher_screen_login():
     c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
     with c1:
-        header_dashboard()
+        header_dashboard(text_color="#5865F2")
     with c2:
         if st.button("Go back to Home", type='secondary', key='loginbackbtn', shortcut="control+backspace"):
             st.session_state['login_type'] = None
             st.rerun()
 
-    st.header('Login using password', text_alignment='center')
+    with st.container(key="teacher-login-title"):
+        st.header('Login using password', text_alignment='center')
     st.space()
     st.space()
 
@@ -356,7 +364,7 @@ def register_teacher(teacher_username, teacher_name, teacher_pass, teacher_pass_
 def teacher_screen_register():
     c1, c2 = st.columns(2, vertical_alignment='center', gap='xxlarge')
     with c1:
-        header_dashboard()
+        header_dashboard(text_color="#5865F2")
     with c2:
         if st.button("Go back to Home", type='secondary', key='loginbackbtn', shortcut="control+backspace"):
             st.session_state['login_type'] = None

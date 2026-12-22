@@ -27,5 +27,6 @@ pillow
 
 
 
-#librosa
-#resemblyzer
+librosa
+resemblyzer
+torch<2.11
