@@ -156,10 +156,7 @@ def student_screen():
                         time.sleep(1)
                         st.rerun()
                     else:
-                        st.error(
-                            "Your face was recognized, but its student profile could not be "
-                            "loaded. Please check that the profile is still in the database."
-                        )
+                        st.session_state[registration_photo_key] = photo_bytes
                 else:
                     st.session_state[registration_photo_key] = photo_bytes
 
