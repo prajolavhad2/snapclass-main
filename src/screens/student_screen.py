@@ -1,3 +1,4 @@
+import io
 import streamlit as st
 
 from src.ui.base_layout import style_background_dashboard, style_base_layout
@@ -114,21 +115,29 @@ def student_screen():
     st.space()
     st.space()
     
-    show_registration = False
     photo_source = st.camera_input("Position your face in the center")
 
-    if photo_source:
-        img = np.array(Image.open(photo_source))
+    registration_photo_key = "student_registration_photo"
+    registration_photo = st.session_state.get(registration_photo_key)
 
-        with st.spinner('AI is scanning..'):
-            detected, all_ids, num_faces = predict_attendance(img)
+    if photo_source is None:
+        st.session_state.pop(registration_photo_key, None)
+    else:
+        photo_bytes = photo_source.getvalue()
+        if registration_photo != photo_bytes:
+            st.session_state.pop(registration_photo_key, None)
+            img = np.array(
+                Image.open(io.BytesIO(photo_bytes)).convert("RGB")
+            )
 
-            if num_faces == 0:
-                st.warning('Face not found!')
-            elif num_faces >1:
-                st.warning('Multiple faces found')
-            else:
-                if detected:
+            with st.spinner('AI is scanning..'):
+                detected, _, num_faces = predict_attendance(img)
+
+                if num_faces == 0:
+                    st.warning('Face not found!')
+                elif num_faces > 1:
+                    st.warning('Multiple faces found')
+                elif detected:
                     student_id = list(detected.keys())[0]
                     all_students = get_all_students()
                     student = next(
@@ -152,32 +161,47 @@ def student_screen():
                             "loaded. Please check that the profile is still in the database."
                         )
                 else:
-                    st.info('Face not recognized! You might be a new student!')
-                    show_registration = True
-    if show_registration:
+                    st.session_state[registration_photo_key] = photo_bytes
+
+    registration_photo = st.session_state.get(registration_photo_key)
+    if registration_photo is not None:
+        st.info('Face not recognized! You might be a new student!')
         with st.container(border=True):
             with st.container(key="student-registration-title"):
                 st.header('Register new Profile')
-            new_name = st.text_input("Enter your name", placeholder='E.g. Hamza Rizvi')
+            with st.form("student-registration-form", border=False):
+                new_name = st.text_input(
+                    "Enter your name",
+                    placeholder='E.g. Hamza Rizvi',
+                    key="student_registration_name",
+                )
 
-            with st.container(key="voice-enrollment-title"):
-                st.subheader('Optional : Voice Enrollment')
-            st.info("Enroll your for voice only attendance")
+                with st.container(key="voice-enrollment-title"):
+                    st.subheader('Optional : Voice Enrollment')
+                st.info("Enroll your for voice only attendance")
 
+                audio_data = None
+                try:
+                    with st.container(key="voice-enrollment-prompt"):
+                        audio_data = st.audio_input(
+                            'Record a short phrase like I am present, My name is Akash.',
+                            key="student_registration_audio",
+                        )
+                except Exception:
+                    st.error('Audio Data failed!')
 
-            audio_data = None
+                create_account = st.form_submit_button(
+                    'Create Account',
+                    type='primary',
+                )
 
-            try:
-                with st.container(key="voice-enrollment-prompt"):
-                    audio_data = st.audio_input('Record a short phrase like I am present, My name is Akash.')
-            except Exception:
-                st.error('Audio Data failed!')
-
-            if st.button('Create Account', type='primary'):
-                if new_name:
+            if create_account:
+                if new_name.strip():
                     with st.spinner('Creating profile..'):
-                        img = np.array(Image.open(photo_source))
-                        encodings= get_face_embeddings(img)
+                        img = np.array(
+                            Image.open(io.BytesIO(registration_photo)).convert("RGB")
+                        )
+                        encodings = get_face_embeddings(img)
                         if encodings:
                             face_emb = encodings[0].tolist()
 
@@ -199,7 +223,7 @@ def student_screen():
 
                             try:
                                 response_data = create_student(
-                                    new_name,
+                                    new_name.strip(),
                                     face_embedding=face_emb,
                                     voice_embedding=voice_emb,
                                 )
@@ -209,10 +233,11 @@ def student_screen():
 
                             if response_data:
                                 train_classifier()
+                                st.session_state.pop(registration_photo_key, None)
                                 st.session_state.is_logged_in = True
                                 st.session_state.user_role = 'student'
                                 st.session_state.student_data = response_data[0]
-                                st.toast(f'Profile Created! Hi {new_name}!')
+                                st.toast(f'Profile Created! Hi {new_name.strip()}!')
                                 time.sleep(1)
                                 st.rerun()
                             else:
@@ -221,8 +246,10 @@ def student_screen():
                                     "Please check the database response and try again."
                                 )
                         else:
-                            st.error('Couldnt capture your facial features for registration')
-
+                            st.error(
+                                "Could not capture your facial features. Please retake your "
+                                "photo in good lighting."
+                            )
                 else:
                     st.warning('Please enter your name!')
 
