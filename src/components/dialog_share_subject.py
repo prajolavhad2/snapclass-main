@@ -6,8 +6,8 @@ import io
 
 @st.dialog("Share Class Link")
 def share_subject_dialog(subject_name, subject_code):
-    app_domain = "snapclassatten.streamlit.app"
-    join_url = f"{app_domain}/?join-code={subject_code}"
+    app_domain = "https://snapclassatten.streamlit.app/"
+    join_url = f"{app_domain}?join-code={subject_code}"
 
     with st.container(key="share-class-link-content"):
         st.html("""

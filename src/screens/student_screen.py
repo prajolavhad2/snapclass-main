@@ -169,33 +169,31 @@ def student_screen():
         with st.container(border=True):
             with st.container(key="student-registration-title"):
                 st.header('Register new Profile')
-            with st.form("student-registration-form", border=False):
-                new_name = st.text_input(
-                    "Enter your name",
-                    placeholder='E.g. Hamza Rizvi',
-                    key="student_registration_name",
-                )
+            new_name = st.text_input(
+                "Enter your name",
+                placeholder='E.g. Hamza Rizvi',
+                key="student_registration_name",
+            )
 
-                with st.container(key="voice-enrollment-title"):
-                    st.subheader('Optional : Voice Enrollment')
-                st.info("Enroll your for voice only attendance")
+            with st.container(key="voice-enrollment-title"):
+                st.subheader('Optional : Voice Enrollment')
+            st.info("Enroll your for voice only attendance")
 
-                audio_data = None
-                try:
-                    with st.container(key="voice-enrollment-prompt"):
-                        audio_data = st.audio_input(
-                            'Record a short phrase like I am present, My name is Akash.',
-                            key="student_registration_audio",
-                        )
-                except Exception:
-                    st.error('Audio Data failed!')
+            audio_data = None
+            try:
+                with st.container(key="voice-enrollment-prompt"):
+                    audio_data = st.audio_input(
+                        'Record a short phrase like I am present, My name is Akash.',
+                        key="student_registration_audio",
+                    )
+            except Exception:
+                st.error('Audio Data failed!')
 
-                create_account = st.form_submit_button(
-                    'Create Account',
-                    type='primary',
-                )
-
-            if create_account:
+            if st.button(
+                'Create Account',
+                type='primary',
+                key="student_create_account",
+            ):
                 if new_name.strip():
                     with st.spinner('Creating profile..'):
                         img = np.array(
